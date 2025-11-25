@@ -1,0 +1,86 @@
+```markdown
+# RLE IoT Compressor — Documento Analítico (esqueleto)
+
+Este documento serve como base analítica para o trabalho que implementa Run-Length Encoding (RLE) em Java,
+com requisitos adicionais: ordenação manual (Merge Sort), implementação manual de Min-Heap (priority queue),
+validação de integridade (CRC32 + SHA-256), análise de complexidade e medições experimentais.
+
+1. Problema e motivação
+----------------------
+- Contexto: dispositivos IoT com largura de banda limitada; reduzir custo de transmissão mantendo integridade.
+- Por que RLE: método simples e eficiente para dados com sequências repetitivas (ex.: leituras periódicas estáveis, sensores que reportam valores constantes por vários instantes).
+- Objetivo: implementar RLE sem perda, acrescentando mecanismos analíticos e metodológicos exigidos (ordenação manual e heap).
+
+2. Formulação do problema e modelo de solução
+--------------------------------------------
+- Entrada: arquivo binário/texto (sequência de bytes).
+- Saída: arquivo comprimido (.rle) contendo:
+  - cabeçalho (nome, tamanho, checksums),
+  - sequência de runs (valor, comprimento),
+  - metadados analíticos (top-K runs).
+- Passos do algoritmo:
+  1. Ler bytes (O(n))
+  2. Analisar runs (O(n))
+  3. Gerar estatísticas; usar Merge Sort manual para ordenar runs por comprimento (O(m log m)), usar Min-Heap manual para obter top-K (O(m log K)).
+  4. Serializar arquivo .rle (O(number_of_runs))
+
+3. Principais funções e estruturas
+----------------------------------
+- RunAnalyzer.analyzeRuns: varredura linear para detectar runs.
+- MergeSorter.mergeSort: implementação manual do Merge Sort (ordenar runs para relatório).
+- MinHeap: heap mínimo manual para seleção top-K.
+- RLECompressor.compress/decompress: I/O, checksums, serialização/deserialização.
+
+4. Complexidade assintótica (tempo e espaço)
+-------------------------------------------
+- n = número de bytes do arquivo
+- m = número de runs
+- K = parâmetro para top-K
+- Análise:
+  - Leitura do arquivo: O(n) tempo, O(n) espaço (buffer)
+  - Análise de runs: O(n) tempo, O(m) espaço (lista de runs)
+  - Ordenação (merge sort) dos runs: O(m log m) tempo, O(m) espaço auxiliar
+  - Seleção top-K com heap: O(m log K) tempo, O(K) espaço
+  - Serialização: O(m) escrita
+- Observações: para arquivos altamente repetitivos, m << n; para dados aleatórios, m ~ n.
+
+5. Validação de integridade
+---------------------------
+- CRC32: detecção rápida de corrupção de blocos.
+- SHA-256: verificação criptográfica de integridade.
+- Ambos armazenados no cabeçalho e validados no decompress.
+
+6. Testes empíricos e resultados
+-------------------------------
+- Ambiente: OS, CPU, Java version, memória.
+- Casos de teste: arquivo pequeno (1 KB), médio (100 KB), grande (1 MB+), e arquivo com alta repetição vs. alta entropia.
+- Medições: tempo (ms) de:
+  - análise de runs,
+  - ordenação (merge sort),
+  - seleção top-K (heap),
+  - gravação total.
+- Métricas: taxa de compressão (%), overhead do cabeçalho (bytes), tempos médios (média de 5 execuções).
+- Incluir tabela e gráficos (ex.: compressão vs. tamanho, tempo vs. tamanho).
+
+7. Discussão crítica
+--------------------
+- Quando RLE é vantajoso (baixa entropia, longas sequências repetidas).
+- Limitações (dados entropicamente altos -> possível aumento de tamanho).
+- Por que incluir Merge Sort e Min-Heap: justificativa pedagógica e utilitária (relatórios e seleção eficiente).
+- Possíveis melhorias: encodings híbridos (RLE + Huffman), compressão por blocos, compactação de run-lengths com varint.
+
+8. Instruções de execução
+-------------------------
+- Compilar:
+  - javac RLEIoTSystem.java
+- Executar:
+  - java RLEIoTSystem compress arquivo.txt
+  - java RLEIoTSystem decompress arquivo.txt.rle
+- Observações sobre parâmetros e outputs.
+
+9. Conclusões e trabalho futuro
+-------------------------------
+- Resumo das conclusões experimentais.
+- Propostas de trabalho futuro (otimizações, integração com protocolos IoT, testes em dispositivos limitados).
+
+```
